@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}SDK & API — Claude Code Portal{% endblock %}
+{% block content %}
+
+<div class="max-w-4xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-xl font-bold text-white mb-1">SDK & API Integration</h1>
+    <p class="text-slate-400 text-sm">Claude Code in eigene Skripte, Pipelines und Anwendungen integrieren</p>
+  </div>
+
+  <!-- Integration Methods -->
+  <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Integrationsmethoden</h2>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+    <div class="card border-indigo-500/15">
+      <div class="badge bg-indigo-500/10 text-indigo-400 mb-2">CLI Subprocess</div>
+      <p class="text-xs text-slate-400">Einfachste Methode: Claude Code als Subprocess aufrufen. Funktioniert in jeder Sprache.</p>
+    </div>
+    <div class="card border-violet-500/15">
+      <div class="badge bg-violet-500/10 text-violet-400 mb-2">Anthropic SDK</div>
+      <p class="text-xs text-slate-400">Direkter API-Zugriff mit dem offiziellen Python/TypeScript SDK. Volle Kontrolle.</p>
+    </div>
+    <div class="card border-pink-500/15">
+      <div class="badge bg-pink-500/10 text-pink-400 mb-2">Agent SDK</div>
+      <p class="text-xs text-slate-400">Multi-Agent-Systeme bauen mit dem Claude Agent SDK. Für komplexe Automatisierungen.</p>
+    </div>
+  </div>
+
+  <!-- Models Reference -->
+  <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Verfügbare Modelle (2025)</h2>
+  <div class="card mb-6">
+    <div class="space-y-3">
+      {% for model in [
+        ('claude-opus-4-7', 'Opus 4.7', 'Stärkstes Modell — Komplexe Architektur, schwierige Probleme', 'bg-amber-500/10 text-amber-400'),
+        ('claude-sonnet-4-6', 'Sonnet 4.6', 'Balance aus Fähigkeit und Geschwindigkeit — Standard für die meisten Tasks', 'bg-sky-500/10 text-sky-400'),
+        ('claude-haiku-4-5-20251001', 'Haiku 4.5', 'Schnell und günstig — Einfache Tasks, hohe Volumen', 'bg-emerald-500/10 text-emerald-400'),
+      ] %}
+      <div class="flex items-center justify-between gap-3 py-1.5 border-b border-white/5 last:border-0">
+        <div class="flex-1">
+          <code class="text-xs font-mono text-slate-300">{{ model[0] }}</code>
+          <p class="text-xs text-slate-500">{{ model[2] }}</p>
+        </div>
+        <span class="badge {{ model[3] }}">{{ model[1] }}</span>
+        <button onclick="copyToClipboard('{{ model[0] }}', this)" class="copy-btn kbd hover:border-sky-500/30 hover:text-sky-300 cursor-pointer shrink-0">copy</button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Code Patterns -->
+  <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Code-Muster</h2>
+  <div class="space-y-4">
+    {% for pattern in patterns %}
+    <div class="card">
+      <div class="mb-3">
+        <h3 class="text-sm font-semibold text-white mb-1">{{ pattern.title }}</h3>
+        <p class="text-xs text-slate-400">{{ pattern.description }}</p>
+      </div>
+      <div class="code-block relative">
+        <div class="flex items-center justify-between bg-dark-900 rounded-t-lg px-3 py-1.5 border border-white/5 border-b-0">
+          <span class="text-xs text-slate-500 font-mono">Python</span>
+          <button onclick="copyCode(this)" class="copy-btn text-slate-500 hover:text-indigo-300 p-0.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          </button>
+        </div>
+        <pre class="!rounded-t-none !mt-0"><code class="language-python">{{ pattern.code }}</code></pre>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Useful Shell Patterns -->
+  <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3 mt-8">Nützliche Shell-Patterns</h2>
+  <div class="space-y-3">
+    {% for item in [
+      ('Datei reviewen und Ergebnis speichern', 'claude -p "Security Review dieser Datei" < src/auth.py > review.md'),
+      ('Alle Änderungen seit gestern reviewen', 'git diff HEAD~1 | claude -p "Was hat sich geändert? Kurze Zusammenfassung."'),
+      ('Test-Fehler analysieren', 'pytest 2>&1 | claude -p "Analysiere diese Test-Fehler und erkläre die Ursache"'),
+      ('README automatisch aktualisieren', 'claude -p "Aktualisiere README.md basierend auf den neuesten Änderungen in git log" --dangerously-skip-permissions'),
+      ('Mehrere Dateien parallel reviewen', 'ls src/*.py | xargs -P4 -I{} sh -c \'echo "=== {} ==="; claude -p "Review: Bugs?" < {}\''),
+    ] %}
+    <div class="card">
+      <p class="text-xs text-slate-400 mb-2">{{ item[0] }}</p>
+      <div class="code-block relative">
+        <div class="flex items-center justify-between bg-dark-900 rounded-t-lg px-3 py-1.5 border border-white/5 border-b-0">
+          <span class="text-xs text-slate-500 font-mono">bash</span>
+          <button onclick="copyCode(this)" class="copy-btn text-slate-500 hover:text-slate-300 p-0.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          </button>
+        </div>
+        <pre class="!rounded-t-none !mt-0"><code class="language-bash">{{ item[1] }}</code></pre>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>Prism.highlightAll();</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Prompt Tipps — Claude Code Portal{% endblock %}
+{% block content %}
+
+<div class="max-w-4xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-xl font-bold text-white mb-1">Prompt Engineering für Claude Code</h1>
+    <p class="text-slate-400 text-sm">{{ tips|length }} Prinzipien mit Gut/Schlecht-Beispielen</p>
+  </div>
+
+  {% set categories = tips|map(attribute='category')|unique|list %}
+  <div class="flex flex-wrap gap-2 mb-6">
+    <button onclick="filterPt('all')" class="pt-filter badge bg-pink-500/15 text-pink-400 cursor-pointer px-3 py-1 active-pt">Alle</button>
+    {% for cat in categories %}
+    <button onclick="filterPt('{{ cat }}')" class="pt-filter badge bg-white/5 text-slate-400 hover:bg-white/10 cursor-pointer px-3 py-1">{{ cat }}</button>
+    {% endfor %}
+  </div>
+
+  <div class="space-y-4" id="pt-list">
+    {% for tip in tips %}
+    <div class="card hover:border-pink-500/15 transition-all pt-item" data-category="{{ tip.category }}">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="badge bg-pink-500/10 text-pink-400 text-xs">{{ tip.category }}</span>
+        <h2 class="text-base font-semibold text-white">{{ tip.title }}</h2>
+      </div>
+      <p class="text-sm text-slate-400 mb-4">{{ tip.body }}</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-4 h-4 rounded-full bg-rose-500/15 flex items-center justify-center text-rose-400 text-xs">✗</span>
+            <span class="text-xs font-medium text-rose-400">Schlecht</span>
+          </div>
+          <div class="p-3 bg-rose-500/5 border border-rose-500/15 rounded-lg">
+            <p class="text-xs text-slate-300 font-mono leading-relaxed">{{ tip.bad }}</p>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-4 h-4 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-400 text-xs">✓</span>
+            <span class="text-xs font-medium text-emerald-400">Gut</span>
+          </div>
+          <div class="p-3 bg-emerald-500/5 border border-emerald-500/15 rounded-lg">
+            <p class="text-xs text-slate-300 font-mono leading-relaxed">{{ tip.good }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<style>.active-pt { background-color: rgb(236 72 153 / 0.15) !important; color: rgb(244 114 182) !important; }</style>
+<script>
+function filterPt(cat) {
+  document.querySelectorAll('.pt-filter').forEach(b => b.classList.remove('active-pt'));
+  document.querySelector(`[onclick="filterPt('${cat}')"]`).classList.add('active-pt');
+  document.querySelectorAll('.pt-item').forEach(item => {
+    item.style.display = (cat === 'all' || item.dataset.category === cat) ? 'block' : 'none';
+  });
+}
+</script>
+{% endblock %}

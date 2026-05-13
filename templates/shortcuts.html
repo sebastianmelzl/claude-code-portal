@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Shortcuts — Claude Code Portal{% endblock %}
+{% block content %}
+
+<div class="max-w-4xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-xl font-bold text-white mb-1">Keyboard Shortcuts</h1>
+    <p class="text-slate-400 text-sm">Vollständiges Cheat Sheet für effizientes Arbeiten</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {% for cat in categories %}
+    <div class="card">
+      <h2 class="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+        <span class="w-1.5 h-4 rounded-full bg-sky-500 inline-block"></span>
+        {{ cat.category }}
+      </h2>
+      <div class="space-y-3">
+        {% for s in cat.shortcuts %}
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            {% for key in s.combo.split(' + ') %}
+            <kbd class="kbd">{{ key.strip() }}</kbd>
+            {% if not loop.last %}<span class="text-slate-600 text-xs">+</span>{% endif %}
+            {% endfor %}
+          </div>
+          <span class="text-xs text-slate-400 text-right">{{ s.description }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Print-friendly cheat sheet button -->
+  <div class="mt-6 text-center">
+    <button onclick="window.print()" class="px-4 py-2 bg-dark-800 border border-white/10 rounded-lg text-sm text-slate-400 hover:text-white hover:border-white/20 transition-all">
+      🖨️ Als PDF drucken / speichern
+    </button>
+  </div>
+</div>
+
+<style>
+@media print {
+  .ml-56, header, .sticky { margin-left: 0 !important; display: none !important; }
+  main { padding: 1rem !important; }
+  body { background: white; color: black; }
+  .card { border: 1px solid #ccc; }
+  .kbd { border: 1px solid #ccc; background: #f5f5f5; color: #333; }
+}
+</style>
+{% endblock %}

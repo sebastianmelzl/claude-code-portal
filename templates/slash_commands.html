@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Slash Commands — Claude Code Portal{% endblock %}
+{% block content %}
+
+<div class="max-w-4xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-xl font-bold text-white mb-1">Slash Commands</h1>
+    <p class="text-slate-400 text-sm">{{ commands|length }} Commands — innerhalb einer Claude-Code-Session nutzbar</p>
+  </div>
+
+  {% set categories = commands|map(attribute='category')|unique|list %}
+  <div class="flex flex-wrap gap-2 mb-6">
+    <button onclick="filterCat('all')" class="filter-btn badge bg-violet-500/15 text-violet-400 cursor-pointer px-3 py-1 active-filter">Alle</button>
+    {% for cat in categories %}
+    <button onclick="filterCat('{{ cat }}')" class="filter-btn badge bg-white/5 text-slate-400 hover:bg-white/10 cursor-pointer px-3 py-1">{{ cat }}</button>
+    {% endfor %}
+  </div>
+
+  <div class="space-y-2" id="cmd-list">
+    {% for cmd in commands %}
+    <div class="card hover:border-violet-500/20 transition-all cmd-item" data-category="{{ cmd.category }}">
+      <div class="flex items-start gap-4">
+        <div class="flex-1">
+          <div class="flex items-center gap-2 flex-wrap mb-1">
+            <code class="text-sm font-mono font-bold text-violet-300">{{ cmd.command }}</code>
+            {% if cmd.args %}
+            <code class="text-xs font-mono text-slate-500">{{ cmd.args }}</code>
+            {% endif %}
+            <span class="badge bg-slate-700/40 text-slate-400 text-xs">{{ cmd.category }}</span>
+          </div>
+          <p class="text-sm text-slate-300 mb-1">{{ cmd.description }}</p>
+          {% if cmd.tip %}
+          <p class="text-xs text-amber-400/80 flex items-start gap-1">
+            <span class="shrink-0 mt-0.5">💡</span> {{ cmd.tip }}
+          </p>
+          {% endif %}
+        </div>
+        <div class="shrink-0">
+          <button onclick="copyToClipboard('{{ cmd.command }}', this)" class="copy-btn kbd hover:border-violet-500/30 hover:text-violet-300 cursor-pointer">
+            copy
+          </button>
+        </div>
+      </div>
+      {% if cmd.example and cmd.example != cmd.command %}
+      <div class="mt-2 code-block">
+        <pre class="!text-xs"><code class="language-bash">{{ cmd.example }}</code></pre>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<style>.active-filter { background-color: rgb(139 92 246 / 0.15) !important; color: rgb(167 139 250) !important; }</style>
+<script>
+function filterCat(cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active-filter'));
+  document.querySelector(`[onclick="filterCat('${cat}')"]`).classList.add('active-filter');
+  document.querySelectorAll('.cmd-item').forEach(item => {
+    item.style.display = (cat === 'all' || item.dataset.category === cat) ? 'block' : 'none';
+  });
+}
+Prism.highlightAll();
+</script>
+{% endblock %}
